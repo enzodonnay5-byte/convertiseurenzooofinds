@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convertisseur Boonbuy — by Enzooofinds</title>
+  <meta name="description" content="Convertis n'importe quel lien agent vers Boonbuy en un clic. By Enzooofinds. -40% sur la livraison." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f9f9f8; --surface: #ffffff; --surface2: #f3f3f1;
+      --border: rgba(0,0,0,0.1);
+      --text: #1a1a18; --text2: #5a5a56; --text3: #9a9a94;
+      --accent: #2563eb; --accent-bg: #eff6ff; --accent-border: rgba(37,99,235,0.25);
+      --danger-bg: #fef2f2; --danger-border: rgba(220,38,38,0.25); --danger-text: #b91c1c;
+      --radius: 12px; --radius-sm: 8px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111110; --surface: #1c1c1a; --surface2: #252523;
+        --border: rgba(255,255,255,0.1);
+        --text: #f0f0ec; --text2: #a0a09a; --text3: #606060;
+        --accent: #60a5fa; --accent-bg: rgba(96,165,250,0.1); --accent-border: rgba(96,165,250,0.25);
+        --danger-bg: rgba(220,38,38,0.1); --danger-border: rgba(220,38,38,0.25); --danger-text: #fca5a5;
+      }
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem 1rem 4rem; }
+    .container { max-width: 600px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 2rem; }
+    .by-line { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); margin-bottom: 10px; }
+    .header h1 { font-size: 26px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .header p { font-size: 14px; color: var(--text2); margin-bottom: 14px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; background: var(--surface2); border: 0.5px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 12px; color: var(--text2); }
+    .promo { display: flex; align-items: center; gap: 12px; background: var(--accent-bg); border: 0.5px solid var(--accent-border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 1rem; text-decoration: none; transition: opacity 0.15s; }
+    .promo:hover { opacity: 0.85; }
+    .promo-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--accent-bg); border: 0.5px solid var(--accent-border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 20px; }
+    .promo-text { flex: 1; }
+    .promo-text strong { display: block; font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 2px; }
+    .promo-text span { font-size: 12px; color: var(--text2); }
+    .card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
+    .card label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .input-row { display: flex; gap: 8px; align-items: center; }
+    input[type="text"] { flex: 1; height: 40px; padding: 0 12px; font-size: 14px; font-family: inherit; background: var(--surface2); border: 0.5px solid var(--border); border-radius: var(--radius-sm); color: var(--text); outline: none; transition: border-color 0.15s; min-width: 0; }
+    input[type="text"]:focus { border-color: var(--accent); }
+    input[readonly] { cursor: default; }
+    button.btn { height: 40px; padding: 0 18px; font-size: 14px; font-weight: 500; font-family: inherit; background: var(--text); color: var(--bg); border: none; border-radius: var(--radius-sm); cursor: pointer; white-space: nowrap; transition: opacity 0.15s; }
+    button.btn:hover { opacity: 0.85; }
+    button.btn.secondary { background: var(--surface2); color: var(--text); border: 0.5px solid var(--border); }
+    .detected { margin-top: 8px; font-size: 12px; color: var(--text3); min-height: 18px; }
+    .result-footer { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .result-footer a { font-size: 13px; color: var(--accent); text-decoration: none; }
+    .result-footer a:hover { text-decoration: underline; }
+    .inline-promo { font-size: 12px; color: var(--text3); }
+    .inline-promo a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .error-box { display: none; background: var(--danger-bg); border: 0.5px solid var(--danger-border); border-radius: var(--radius); padding: 12px 16px; font-size: 13px; color: var(--danger-text); margin-bottom: 1rem; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .filter-btn { padding: 4px 12px; font-size: 12px; font-weight: 400; background: var(--surface2); color: var(--text2); border: 0.5px solid var(--border); border-radius: 999px; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+    .filter-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 0.5px solid var(--border); color: var(--text2); background: var(--surface2); }
+    .badge.legacy { color: var(--text3); text-decoration: line-through; }
+    .badge.marketplace { color: var(--accent); border-color: var(--accent-border); }
+    .footer { text-align: center; margin-top: 2.5rem; font-size: 12px; color: var(--text3); }
+    .footer a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    @media (max-width: 480px) {
+      .header h1 { font-size: 22px; }
+      .input-row { flex-direction: column; }
+      .input-row input, .input-row button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <p class="by-line">by Enzooofinds</p>
+    <h1>Convertir vers Boonbuy</h1>
+    <p>Colle n'importe quel lien agent — obtiens le lien Boonbuy en un clic.</p>
+    <span class="pill">⇄ 34 agents supportés</span>
+  </div>
+
+  <a class="promo" href="https://boonbuy.com/register?inviteCode=7W3LS0YUT" target="_blank" rel="noopener">
+    <div class="promo-icon">🏷️</div>
+    <div class="promo-text">
+      <strong>-40% sur la livraison avec Boonbuy</strong>
+      <span>Inscris-toi avec le lien Enzooofinds et profite de la réduction dès ta première commande.</span>
+    </div>
+    <span style="font-size:18px;color:var(--text3);">›</span>
+  </a>
+
+  <div class="card">
+    <label>Lien source</label>
+    <div class="input-row">
+      <input type="text" id="inputLink" placeholder="https://hipobuy.com/goods/details?id=...&channel=..." />
+      <button class="btn" onclick="convertLink()">⇄ Convertir</button>
+    </div>
+    <div class="detected" id="detectedAgent"></div>
+  </div>
+
+  <div class="error-box" id="errorBox">⚠ <span id="errorMsg"></span></div>
+
+  <div class="card" id="resultBox" style="display:none;">
+    <label>Lien Boonbuy</label>
+    <div class="input-row">
+      <input type="text" id="outputLink" readonly />
+      <button class="btn secondary" id="copyBtn" onclick="copyResult()">⎘ Copier</button>
+    </div>
+    <div class="result-footer">
+      <a href="#" id="openLink" target="_blank" rel="noopener">↗ Ouvrir dans Boonbuy</a>
+      <span class="inline-promo">Pas encore inscrit ? <a href="https://boonbuy.com/register?inviteCode=7W3LS0YUT" target="_blank" rel="noopener">-40% sur la livraison →</a></span>
+    </div>
+  </div>
+
+  <div style="margin-top:1.5rem;">
+    <div class="filters">
+      <button class="filter-btn active" id="f-all" onclick="filterAgents('all')">Tous</button>
+      <button class="filter-btn" id="f-active" onclick="filterAgents('active')">Actifs</button>
+      <button class="filter-btn" id="f-legacy" onclick="filterAgents('legacy')">Legacy</button>
+      <button class="filter-btn" id="f-marketplace" onclick="filterAgents('marketplace')">Marketplaces</button>
+    </div>
+    <div class="badges" id="agentBadges"></div>
+  </div>
+
+  <div class="footer">
+    Made with ❤️ by <a href="https://boonbuy.com/register?inviteCode=7W3LS0YUT" target="_blank" rel="noopener">Enzooofinds</a>
+    &nbsp;·&nbsp; -40% livraison sur <a href="https://boonbuy.com/register?inviteCode=7W3LS0YUT" target="_blank" rel="noopener">Boonbuy</a>
+  </div>
+
+</div>
+<script>
+const MARKETPLACES = ['taobao.com','tmall.com','1688.com','weidian.com'];
+const AGENTS = [
+  {name:'LoveGoBuy',  domain:'lovegobuy.com',  type:'active'},
+  {name:'KakoBuy',    domain:'kakobuy.com',     type:'active'},
+  {name:'Hipobuy',    domain:'hipobuy.com',     type:'active'},
+  {name:'MuleBuy',    domain:'mulebuy.com',     type:'active'},
+  {name:'Superbuy',   domain:'superbuy.com',    type:'active'},
+  {name:'Sugargoo',   domain:'sugargoo.com',    type:'active'},
+  {name:'Cssbuy',     domain:'cssbuy.com',      type:'active'},
+  {name:'BaseTao',    domain:'basetao.com',     type:'active'},
+  {name:'HooBuy',     domain:'hoobuy.com',      type:'active'},
+  {name:'AllChinaBuy',domain:'allchinabuy.com', type:'active'},
+  {name:'PonyBuy',    domain:'ponybuy.com',     type:'active'},
+  {name:'EastMallBuy',domain:'eastmallbuy.com', type:'active'},
+  {name:'HubbuyCN',   domain:'hubbuycn.com',    type:'active'},
+  {name:'OrientDig',  domain:'orientdig.com',   type:'active'},
+  {name:'OopBuy',     domain:'oopbuy.com',      type:'active'},
+  {name:'LoongBuy',   domain:'loongbuy.com',    type:'active'},
+  {name:'ACBuy',      domain:'acbuy.com',       type:'active'},
+  {name:'JoyaGoo',    domain:'joyagoo.com',     type:'active'},
+  {name:'iTaoBuy',    domain:'itaobuy.com',     type:'active'},
+  {name:'CnShopper',  domain:'cnshopper.com',   type:'active'},
+  {name:'USFans',     domain:'usfans.com',      type:'active'},
+  {name:'GTBuy',      domain:'gtbuy.com',       type:'active'},
+  {name:'Fishgoo',    domain:'fishgoo.com',     type:'active'},
+  {name:'LitBuy',     domain:'litbuy.com',      type:'active'},
+  {name:'BBDBuy',     domain:'bbdbuy.com',      type:'active'},
+  {name:'Pandabuy',   domain:'pandabuy.com',    type:'legacy'},
+  {name:'Hagobuy',    domain:'hagobuy.com',     type:'legacy'},
+  {name:'KameyMall',  domain:'kameymall.com',   type:'legacy'},
+  {name:'CnFans',     domain:'cnfans.com',      type:'legacy'},
+  {name:'EzBuyCn',    domain:'ezbuycn.com',     type:'legacy'},
+  {name:'JoyaBuy',    domain:'joyabuy.com',     type:'legacy'},
+  {name:'BlikBuy',    domain:'blikbuy.com',     type:'legacy'},
+  {name:'HegoBuy',    domain:'hegobuy.com',     type:'legacy'},
+  {name:'SifuBuy',    domain:'sifubuy.com',     type:'legacy'},
+  {name:'Wegobuy',    domain:'wegobuy.com',     type:'legacy'},
+];
+
+function extractId(raw) {
+  try {
+    const u = new URL(raw);
+    const h = u.hostname;
+    if (h.includes('taobao.com') || h.includes('tmall.com')) return u.searchParams.get('id');
+    if (h.includes('weidian.com')) return u.searchParams.get('itemID') || u.searchParams.get('itemId');
+    if (h.includes('1688.com')) { const m = u.pathname.match(/\/offer\/(\d+)/); return m ? m[1] : null; }
+    const directId = u.searchParams.get('id');
+    if (directId && /^\d+$/.test(directId)) return directId;
+    if (h.includes('sugargoo.com')) {
+      const m = raw.match(/productLink=([^&]+)/);
+      if (m) return extractId(decodeURIComponent(m[1]));
+    }
+    if (h.includes('cssbuy.com')) {
+      const m = raw.match(/item-(?:taobao|weidian|1688)-(\d+)/);
+      return m ? m[1] : null;
+    }
+    if (h.includes('orientdig.com')) return u.searchParams.get('id');
+    if (h.includes('cnfans.com')) return u.searchParams.get('num_iid');
+    const urlParam = u.searchParams.get('url') || u.searchParams.get('link');
+    if (urlParam) return extractId(decodeURIComponent(urlParam));
+    return null;
+  } catch(e) { return null; }
+}
+
+function renderBadges(filter) {
+  const c = document.getElementById('agentBadges'); c.innerHTML = '';
+  const list = filter === 'marketplace'
+    ? MARKETPLACES.map(d => ({name:d.replace('.com',''), type:'marketplace'}))
+    : AGENTS.filter(a => filter === 'all' || a.type === filter);
+  list.forEach(a => {
+    const b = document.createElement('span');
+    b.className = 'badge' + (a.type==='legacy'?' legacy':'') + (a.type==='marketplace'?' marketplace':'');
+    b.textContent = a.name;
+    c.appendChild(b);
+  });
+  if (filter === 'all' || filter === 'marketplace') {
+    MARKETPLACES.forEach(d => {
+      const b = document.createElement('span');
+      b.className = 'badge marketplace';
+      b.textContent = d.replace('.com','');
+      c.appendChild(b);
+    });
+  }
+}
+
+function filterAgents(f) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('f-'+f).classList.add('active');
+  renderBadges(f);
+}
+renderBadges('all');
+
+function convertLink() {
+  const raw = document.getElementById('inputLink').value.trim();
+  document.getElementById('resultBox').style.display = 'none';
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('detectedAgent').textContent = '';
+  if (!raw) { showError('Colle un lien avant de convertir.'); return; }
+  if (raw.includes('boonbuy.com')) { showError('Ce lien est déjà un lien Boonbuy !'); return; }
+  const isMarket = MARKETPLACES.some(d => raw.includes(d));
+  const agent = isMarket ? null : AGENTS.find(a => raw.includes(a.domain));
+  if (!isMarket && !agent) { showError("Agent non reconnu. Vérifie que le lien vient bien d'un agent supporté."); return; }
+  document.getElementById('detectedAgent').textContent = agent
+    ? 'Agent détecté : ' + agent.name + (agent.type==='legacy' ? ' (legacy)' : '')
+    : 'Marketplace détectée : Taobao / Tmall / 1688 / Weidian';
+  const id = extractId(raw);
+  if (!id) { showError("Impossible d'extraire l'ID produit. Vérifie que le lien est complet."); return; }
+  const url = 'https://boonbuy.com/product/0/' + id;
+  document.getElementById('outputLink').value = url;
+  document.getElementById('openLink').href = url;
+  document.getElementById('resultBox').style.display = 'block';
+}
+
+function copyResult() {
+  const val = document.getElementById('outputLink').value;
+  if (!val) return;
+  navigator.clipboard.writeText(val).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Copié !';
+    setTimeout(() => { btn.textContent = '⎘ Copier'; }, 2000);
+  }).catch(() => {
+    document.getElementById('outputLink').select();
+    document.execCommand('copy');
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Copié !';
+    setTimeout(() => { btn.textContent = '⎘ Copier'; }, 2000);
+  });
+}
+document.getElementById('inputLink').addEventListener('keydown', e => { if(e.key==='Enter') convertLink(); });
+</script>
+</body>
+</html>
